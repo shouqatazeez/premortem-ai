@@ -12,79 +12,73 @@ export const projectInputSchema = z.object({
   assumptions: z.string().min(1, "Assumptions are required"),
 });
 
-const personaAttackSchema = z.object({
-  persona: z.enum(["CTO", "Investor", "Customer"]),
+const boardRoleSchema = z.enum([
+  "Investor",
+  "CTO",
+  "Product Manager",
+  "Growth Expert",
+  "UX Designer",
+  "Risk Analyst",
+]);
+
+const voteDecisionSchema = z.enum(["build", "needs-changes", "dont-build"]);
+
+const boardMemberSchema = z.object({
+  role: boardRoleSchema,
   verdict: z.string(),
+  confidence: z.number().min(0).max(100),
   concerns: z.array(z.string()),
-  question: z.string(),
-  severity: z.enum(["low", "medium", "high", "critical"]),
+  reasoning: z.string(),
 });
 
-const failureNodeSchema = z.object({
-  step: z.number(),
-  event: z.string(),
-  cause: z.string(),
-  probability: z.number().min(0).max(100),
-  leadsTo: z.string(),
+const debateMessageSchema = z.object({
+  role: boardRoleSchema,
+  message: z.string(),
+  respondsTo: boardRoleSchema.optional(),
 });
 
-const projectDNASchema = z.object({
-  innovation: z.number().min(0).max(100),
-  executionRisk: z.number().min(0).max(100),
-  complexity: z.number().min(0).max(100),
-  marketReadiness: z.number().min(0).max(100),
-  technicalRisk: z.number().min(0).max(100),
-  deliveryConfidence: z.number().min(0).max(100),
+const boardVoteSchema = z.object({
+  role: boardRoleSchema,
+  decision: voteDecisionSchema,
 });
 
-const assumptionCheckSchema = z.object({
-  assumption: z.string(),
-  status: z.enum(["supported", "unsupported", "dangerous"]),
-  explanation: z.string(),
-  evidenceNeeded: z.string().optional(),
+const killShotSchema = z.object({
+  risk: z.string(),
+  why: z.string(),
+  impact: z.string(),
+  confidence: z.number().min(0).max(100),
 });
 
-const timelineMilestoneSchema = z.object({
-  week: z.string(),
-  milestone: z.string(),
-  focus: z.string(),
-});
-
-const beforeAfterItemSchema = z.object({
-  before: z.string(),
-  after: z.string(),
+const recoveryItemSchema = z.object({
+  problem: z.string(),
   reason: z.string(),
+  improvedStrategy: z.string(),
+  expectedImprovement: z.string(),
+});
+
+const beforeAfterMetricSchema = z.object({
+  before: z.number().min(0).max(100),
+  after: z.number().min(0).max(100),
 });
 
 export const preMortemAnalysisSchema = z.object({
-  riskScore: z.number().min(0).max(100),
-  riskLevel: z.enum(["low", "moderate", "high", "critical"]),
-  successProbability: z.number().min(0).max(100),
-  redTeam: z.object({
-    cto: personaAttackSchema,
-    investor: personaAttackSchema,
-    customer: personaAttackSchema,
-    debate: z.string(),
+  boardMembers: z.array(boardMemberSchema),
+  debate: z.array(debateMessageSchema),
+  votes: z.array(boardVoteSchema),
+  overallRecommendation: z.object({
+    decision: voteDecisionSchema,
+    confidence: z.number().min(0).max(100),
+    summary: z.string(),
   }),
-  failureChain: z.array(failureNodeSchema),
-  projectDNA: projectDNASchema,
-  killShot: z.object({
-    risk: z.string(),
-    action: z.string(),
-    impact: z.string(),
+  killShot: killShotSchema,
+  recovery: z.array(recoveryItemSchema),
+  beforeAfter: z.object({
+    successProbability: beforeAfterMetricSchema,
+    businessViability: beforeAfterMetricSchema,
+    technicalFeasibility: beforeAfterMetricSchema,
+    marketFit: beforeAfterMetricSchema,
+    executionConfidence: beforeAfterMetricSchema,
+    riskLevel: beforeAfterMetricSchema,
   }),
-  assumptions: z.array(assumptionCheckSchema),
-  recovery: z.object({
-    cutFeatures: z.array(z.string()),
-    keepFeatures: z.array(z.string()),
-    reorderPriority: z.array(z.string()),
-    revisedTimeline: z.array(timelineMilestoneSchema),
-    riskMitigations: z.array(z.string()),
-    newStrategy: z.string(),
-  }),
-  improvedRiskScore: z.number().min(0).max(100),
-  improvedSuccessProbability: z.number().min(0).max(100),
-  improvedProjectDNA: projectDNASchema,
   transformationSummary: z.string(),
-  keyChanges: z.array(beforeAfterItemSchema),
 });

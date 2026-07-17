@@ -10,85 +10,69 @@ export interface ProjectInput {
   assumptions: string;
 }
 
-export interface PreMortemAnalysis {
-  riskScore: number;
-  riskLevel: "low" | "moderate" | "high" | "critical";
-  successProbability: number;
+export type BoardRole =
+  | "Investor"
+  | "CTO"
+  | "Product Manager"
+  | "Growth Expert"
+  | "UX Designer"
+  | "Risk Analyst";
 
-  redTeam: {
-    cto: PersonaAttack;
-    investor: PersonaAttack;
-    customer: PersonaAttack;
-    debate: string;
-  };
+export type VoteDecision = "build" | "needs-changes" | "dont-build";
 
-  failureChain: FailureNode[];
-  projectDNA: ProjectDNA;
-
-  killShot: {
-    risk: string;
-    action: string;
-    impact: string;
-  };
-
-  assumptions: AssumptionCheck[];
-
-  recovery: {
-    cutFeatures: string[];
-    keepFeatures: string[];
-    reorderPriority: string[];
-    revisedTimeline: TimelineMilestone[];
-    riskMitigations: string[];
-    newStrategy: string;
-  };
-
-  improvedRiskScore: number;
-  improvedSuccessProbability: number;
-  improvedProjectDNA: ProjectDNA;
-  transformationSummary: string;
-  keyChanges: BeforeAfterItem[];
-}
-
-export interface PersonaAttack {
-  persona: "CTO" | "Investor" | "Customer";
+export interface BoardMember {
+  role: BoardRole;
   verdict: string;
+  confidence: number;
   concerns: string[];
-  question: string;
-  severity: "low" | "medium" | "high" | "critical";
+  reasoning: string;
 }
 
-export interface FailureNode {
-  step: number;
-  event: string;
-  cause: string;
-  probability: number;
-  leadsTo: string;
+export interface DebateMessage {
+  role: BoardRole;
+  message: string;
+  respondsTo?: BoardRole;
 }
 
-export interface ProjectDNA {
-  innovation: number;
-  executionRisk: number;
-  complexity: number;
-  marketReadiness: number;
-  technicalRisk: number;
-  deliveryConfidence: number;
+export interface BoardVote {
+  role: BoardRole;
+  decision: VoteDecision;
 }
 
-export interface AssumptionCheck {
-  assumption: string;
-  status: "supported" | "unsupported" | "dangerous";
-  explanation: string;
-  evidenceNeeded?: string;
+export interface KillShot {
+  risk: string;
+  why: string;
+  impact: string;
+  confidence: number;
 }
 
-export interface TimelineMilestone {
-  week: string;
-  milestone: string;
-  focus: string;
-}
-
-export interface BeforeAfterItem {
-  before: string;
-  after: string;
+export interface RecoveryItem {
+  problem: string;
   reason: string;
+  improvedStrategy: string;
+  expectedImprovement: string;
+}
+
+export interface BeforeAfterMetrics {
+  successProbability: { before: number; after: number };
+  businessViability: { before: number; after: number };
+  technicalFeasibility: { before: number; after: number };
+  marketFit: { before: number; after: number };
+  executionConfidence: { before: number; after: number };
+  riskLevel: { before: number; after: number };
+}
+
+export interface PreMortemAnalysis {
+  boardMembers: BoardMember[];
+  debate: DebateMessage[];
+  votes: BoardVote[];
+  overallRecommendation: {
+    decision: VoteDecision;
+    confidence: number;
+    summary: string;
+  };
+  killShot: KillShot;
+  recovery: RecoveryItem[];
+  beforeAfter: BeforeAfterMetrics;
+  transformationSummary: string;
 }
