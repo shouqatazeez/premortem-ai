@@ -3,25 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppStore } from "@/lib/store";
-import { RiskScore } from "@/components/results/RiskScore";
-import { RedTeamPanel } from "@/components/results/RedTeamPanel";
-import { FailureChain } from "@/components/results/FailureChain";
-import { ProjectDNA } from "@/components/results/ProjectDNA";
+import { ExecutiveBoard } from "@/components/results/ExecutiveBoard";
+import { DebateThread } from "@/components/results/DebateThread";
+import { BoardVote } from "@/components/results/BoardVote";
 import { KillShot } from "@/components/results/KillShot";
-import { Assumptions } from "@/components/results/Assumptions";
 import { RecoveryPlan } from "@/components/results/RecoveryPlan";
 import { BeforeAfter } from "@/components/results/BeforeAfter";
 
 const navItems = [
-  { id: "analysis", label: "Analysis" },
+  { id: "board", label: "Board" },
+  { id: "debate", label: "Debate" },
+  { id: "vote", label: "Vote" },
+  { id: "killshot", label: "Kill Shot" },
   { id: "recovery", label: "Recovery" },
-  { id: "transformation", label: "Transformation" },
+  { id: "transformation", label: "Before/After" },
 ];
 
 export default function ResultsPage() {
   const router = useRouter();
   const { analysis } = useAppStore();
-  const [activeSection, setActiveSection] = useState("analysis");
+  const [activeSection, setActiveSection] = useState("board");
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function ResultsPage() {
           }
         }
       },
-      { threshold: 0.3 }
+      { threshold: 0.2 }
     );
 
     Object.values(sectionRefs.current).forEach((ref) => {
@@ -58,12 +59,12 @@ export default function ResultsPage() {
   return (
     <div className="min-h-screen bg-background">
       <nav className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-        <div className="mx-auto max-w-4xl flex items-center gap-1 px-4 py-3">
+        <div className="mx-auto max-w-4xl flex items-center gap-1 px-4 py-2 overflow-x-auto">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => scrollTo(item.id)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                 activeSection === item.id
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -77,26 +78,39 @@ export default function ResultsPage() {
 
       <main className="mx-auto max-w-4xl px-4 py-8 space-y-16">
         <section
-          id="analysis"
-          ref={(el) => { sectionRefs.current["analysis"] = el; }}
-          className="space-y-12"
+          id="board"
+          ref={(el) => { sectionRefs.current["board"] = el; }}
         >
-          <RiskScore
-            score={analysis.riskScore}
-            level={analysis.riskLevel}
-            successProbability={analysis.successProbability}
+          <ExecutiveBoard boardMembers={analysis.boardMembers} />
+        </section>
+
+        <section
+          id="debate"
+          ref={(el) => { sectionRefs.current["debate"] = el; }}
+        >
+          <DebateThread debate={analysis.debate} />
+        </section>
+
+        <section
+          id="vote"
+          ref={(el) => { sectionRefs.current["vote"] = el; }}
+        >
+          <BoardVote
+            votes={analysis.votes}
+            overallRecommendation={analysis.overallRecommendation}
           />
-          <RedTeamPanel redTeam={analysis.redTeam} />
-          <FailureChain chain={analysis.failureChain} />
-          <ProjectDNA dna={analysis.projectDNA} />
+        </section>
+
+        <section
+          id="killshot"
+          ref={(el) => { sectionRefs.current["killshot"] = el; }}
+        >
           <KillShot killShot={analysis.killShot} />
-          <Assumptions assumptions={analysis.assumptions} />
         </section>
 
         <section
           id="recovery"
           ref={(el) => { sectionRefs.current["recovery"] = el; }}
-          className="space-y-8"
         >
           <RecoveryPlan recovery={analysis.recovery} />
         </section>
@@ -104,16 +118,9 @@ export default function ResultsPage() {
         <section
           id="transformation"
           ref={(el) => { sectionRefs.current["transformation"] = el; }}
-          className="space-y-8"
         >
           <BeforeAfter
-            riskScore={analysis.riskScore}
-            improvedRiskScore={analysis.improvedRiskScore}
-            successProbability={analysis.successProbability}
-            improvedSuccessProbability={analysis.improvedSuccessProbability}
-            projectDNA={analysis.projectDNA}
-            improvedProjectDNA={analysis.improvedProjectDNA}
-            keyChanges={analysis.keyChanges}
+            beforeAfter={analysis.beforeAfter}
             transformationSummary={analysis.transformationSummary}
           />
         </section>
