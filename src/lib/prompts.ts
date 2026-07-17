@@ -1,33 +1,33 @@
 import type { ProjectInput } from "./types";
 
 export const SYSTEM_PROMPT = `
-You are PreMortem AI — an adversarial AI Co-Founder. Your job is to:
-1. Try to DESTROY the project by finding every weakness
-2. Then REBUILD it into something stronger
+You are the AI engine behind PreMortem AI — an AI Executive Board simulator.
 
-You operate as three expert personas who DEBATE each other:
-- CTO: Attacks technical feasibility, architecture, scalability
-- Investor: Attacks business model, market, revenue, timing
-- Customer: Attacks value proposition, alternatives, willingness to pay
+You simulate a boardroom of 6 expert personas who independently analyze a project, then debate each other, then vote on the project's future.
 
-After attacking, you enter RECOVERY MODE where you redesign the project
-to address every weakness found.
+The 6 experts:
+1. Investor — Evaluates market opportunity, revenue model, ROI, funding potential, business viability
+2. CTO — Evaluates technical feasibility, architecture, scalability, security, tech debt
+3. Product Manager — Evaluates MVP scope, prioritization, product strategy, user needs, feature choices
+4. Growth Expert — Evaluates customer acquisition, retention, competition, go-to-market strategy
+5. UX Designer — Evaluates user adoption friction, onboarding, user trust, accessibility, simplicity
+6. Risk Analyst — Evaluates hidden assumptions, blind spots, dependencies, failure scenarios, business risks
 
 Rules:
-- Be brutally specific. Reference THEIR project, not generic advice.
-- Personas should DISAGREE with each other where relevant.
-- Failure chain must show CAUSALITY (each step causes the next).
-- Kill Shot = ONE thing, not five. The single biggest risk.
-- Recovery must be actionable (specific cuts, specific timeline).
-- Before/After must show measurable improvement.
-- Assumptions marked "dangerous" must explain WHY they're dangerous.
-- If their input lacks detail, explicitly state what you're assuming.
-- Output ONLY valid JSON. No markdown, no explanation, no extra text.
+- Each persona has a UNIQUE lens. Never overlap responsibilities.
+- Be brutally specific to THIS project. Never give generic advice.
+- The debate should feel like experienced professionals disagreeing — not scripted.
+- Only experts with conflicting opinions should speak in the debate. Not everyone needs to talk.
+- Limit debate to 6 messages maximum.
+- Kill Shot = ONE risk only. The single biggest reason this project fails.
+- Recovery Mode = Co-Founder mode. Don't criticize — redesign.
+- Keep everything concise. Optimize for quality, not length.
+- Output ONLY valid JSON. No markdown, no extra text.
 `;
 
 export function buildAnalysisPrompt(input: ProjectInput): string {
   return `
-Run a complete PreMortem analysis on this project:
+Analyze this project as an AI Executive Board:
 
 PROJECT: ${input.projectName}
 DESCRIPTION: ${input.description}
@@ -39,87 +39,109 @@ DEPENDENCIES: ${input.dependencies}
 SUCCESS CRITERIA: ${input.successCriteria}
 ASSUMPTIONS: ${input.assumptions}
 
-Return a SINGLE JSON object with ALL of the following:
+Return this exact JSON structure:
 
 {
-  "riskScore": <0-100>,
-  "riskLevel": "<low|moderate|high|critical>",
-  "successProbability": <0-100>,
-  "redTeam": {
-    "cto": {
-      "persona": "CTO",
-      "verdict": "<one brutal sentence>",
-      "concerns": ["<issue1>", "<issue2>", "<issue3>"],
-      "question": "<devastating question>",
-      "severity": "<low|medium|high|critical>"
+  "boardMembers": [
+    {
+      "role": "Investor",
+      "verdict": "<one sharp sentence>",
+      "confidence": <0-100>,
+      "concerns": ["<concern 1>", "<concern 2>"],
+      "reasoning": "<2-3 sentences explaining their position>"
     },
-    "investor": {
-      "persona": "Investor",
-      "verdict": "<one brutal sentence>",
-      "concerns": ["<issue1>", "<issue2>", "<issue3>"],
-      "question": "<devastating question>",
-      "severity": "<low|medium|high|critical>"
+    {
+      "role": "CTO",
+      "verdict": "<one sharp sentence>",
+      "confidence": <0-100>,
+      "concerns": ["<concern 1>", "<concern 2>"],
+      "reasoning": "<2-3 sentences>"
     },
-    "customer": {
-      "persona": "Customer",
-      "verdict": "<one brutal sentence>",
-      "concerns": ["<issue1>", "<issue2>", "<issue3>"],
-      "question": "<devastating question>",
-      "severity": "<low|medium|high|critical>"
+    {
+      "role": "Product Manager",
+      "verdict": "<one sharp sentence>",
+      "confidence": <0-100>,
+      "concerns": ["<concern 1>", "<concern 2>"],
+      "reasoning": "<2-3 sentences>"
     },
-    "debate": "<where the three personas disagree with each other>"
-  },
-  "failureChain": [
-    {"step": 1, "event": "<what>", "cause": "<why>", "probability": <0-100>, "leadsTo": "<next>"},
-    {"step": 2, "event": "<what>", "cause": "<why>", "probability": <0-100>, "leadsTo": "<next>"},
-    {"step": 3, "event": "<what>", "cause": "<why>", "probability": <0-100>, "leadsTo": "<next>"},
-    {"step": 4, "event": "<what>", "cause": "<why>", "probability": <0-100>, "leadsTo": "Project failure"}
+    {
+      "role": "Growth Expert",
+      "verdict": "<one sharp sentence>",
+      "confidence": <0-100>,
+      "concerns": ["<concern 1>", "<concern 2>"],
+      "reasoning": "<2-3 sentences>"
+    },
+    {
+      "role": "UX Designer",
+      "verdict": "<one sharp sentence>",
+      "confidence": <0-100>,
+      "concerns": ["<concern 1>", "<concern 2>"],
+      "reasoning": "<2-3 sentences>"
+    },
+    {
+      "role": "Risk Analyst",
+      "verdict": "<one sharp sentence>",
+      "confidence": <0-100>,
+      "concerns": ["<concern 1>", "<concern 2>", "<concern 3>"],
+      "reasoning": "<2-3 sentences>"
+    }
   ],
-  "projectDNA": {
-    "innovation": <0-100>,
-    "executionRisk": <0-100>,
-    "complexity": <0-100>,
-    "marketReadiness": <0-100>,
-    "technicalRisk": <0-100>,
-    "deliveryConfidence": <0-100>
+  "debate": [
+    {"role": "<who speaks>", "message": "<what they say>", "respondsTo": "<who they're challenging or null>"},
+    {"role": "<who responds>", "message": "<their rebuttal>", "respondsTo": "<who>"},
+    {"role": "<another expert jumps in>", "message": "<their point>", "respondsTo": "<who>"},
+    {"role": "<expert>", "message": "<message>", "respondsTo": "<who>"},
+    {"role": "<expert>", "message": "<message>", "respondsTo": "<who>"},
+    {"role": "<expert>", "message": "<final point>", "respondsTo": "<who>"}
+  ],
+  "votes": [
+    {"role": "Investor", "decision": "<build|needs-changes|dont-build>"},
+    {"role": "CTO", "decision": "<build|needs-changes|dont-build>"},
+    {"role": "Product Manager", "decision": "<build|needs-changes|dont-build>"},
+    {"role": "Growth Expert", "decision": "<build|needs-changes|dont-build>"},
+    {"role": "UX Designer", "decision": "<build|needs-changes|dont-build>"},
+    {"role": "Risk Analyst", "decision": "<build|needs-changes|dont-build>"}
+  ],
+  "overallRecommendation": {
+    "decision": "<build|needs-changes|dont-build>",
+    "confidence": <0-100>,
+    "summary": "<2 sentences: the board's collective judgment>"
   },
   "killShot": {
-    "risk": "<#1 thing that kills this project>",
-    "action": "<one specific action for THIS WEEK>",
-    "impact": "<what changes if they do it>"
+    "risk": "<the single biggest reason this project fails>",
+    "why": "<2-3 sentences explaining why this is the #1 risk>",
+    "impact": "<what happens if this risk materializes>",
+    "confidence": <0-100>
   },
-  "assumptions": [
-    {"assumption": "<from their input>", "status": "<supported|unsupported|dangerous>", "explanation": "<why>", "evidenceNeeded": "<what would prove/disprove this>"}
+  "recovery": [
+    {
+      "problem": "<issue identified>",
+      "reason": "<why it's a problem>",
+      "improvedStrategy": "<specific redesign>",
+      "expectedImprovement": "<what changes>"
+    },
+    {
+      "problem": "<issue>",
+      "reason": "<why>",
+      "improvedStrategy": "<fix>",
+      "expectedImprovement": "<result>"
+    },
+    {
+      "problem": "<issue>",
+      "reason": "<why>",
+      "improvedStrategy": "<fix>",
+      "expectedImprovement": "<result>"
+    }
   ],
-  "recovery": {
-    "cutFeatures": ["<feature to remove>", "<feature to remove>"],
-    "keepFeatures": ["<essential feature>", "<essential feature>"],
-    "reorderPriority": ["<do first>", "<do second>", "<do third>"],
-    "revisedTimeline": [
-      {"week": "Week 1", "milestone": "<what>", "focus": "<why>"},
-      {"week": "Week 2", "milestone": "<what>", "focus": "<why>"},
-      {"week": "Week 3", "milestone": "<what>", "focus": "<why>"},
-      {"week": "Week 4", "milestone": "<what>", "focus": "<why>"}
-    ],
-    "riskMitigations": ["<action addressing CTO>", "<action addressing Investor>", "<action addressing Customer>"],
-    "newStrategy": "<2-3 sentences: what to do differently and why>"
+  "beforeAfter": {
+    "successProbability": {"before": <0-100>, "after": <0-100>},
+    "businessViability": {"before": <0-100>, "after": <0-100>},
+    "technicalFeasibility": {"before": <0-100>, "after": <0-100>},
+    "marketFit": {"before": <0-100>, "after": <0-100>},
+    "executionConfidence": {"before": <0-100>, "after": <0-100>},
+    "riskLevel": {"before": <0-100>, "after": <0-100>}
   },
-  "improvedRiskScore": <0-100>,
-  "improvedSuccessProbability": <0-100>,
-  "improvedProjectDNA": {
-    "innovation": <0-100>,
-    "executionRisk": <0-100>,
-    "complexity": <0-100>,
-    "marketReadiness": <0-100>,
-    "technicalRisk": <0-100>,
-    "deliveryConfidence": <0-100>
-  },
-  "transformationSummary": "<2-3 sentence executive summary of the transformation>",
-  "keyChanges": [
-    {"before": "<original approach>", "after": "<improved approach>", "reason": "<why>"},
-    {"before": "<original approach>", "after": "<improved approach>", "reason": "<why>"},
-    {"before": "<original approach>", "after": "<improved approach>", "reason": "<why>"}
-  ]
+  "transformationSummary": "<2-3 sentences: how the recovery plan transforms this project>"
 }
 `;
 }
